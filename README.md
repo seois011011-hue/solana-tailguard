@@ -2,12 +2,36 @@
 
 Real-time **Solana long-tail token risk intelligence terminal + autonomous dry-run policy agent**, powered by **CoinGecko / GeckoTerminal market telemetry** cross-verified against **live Solana Mainnet RPC (`getAccountInfo` `jsonParsed` SPL & Token-2022 state)** and **read-only Jupiter quote depth checks**.
 
-Built for the **Superteam x CoinGecko: Long Tail Hackathon** (**AI Agents** & **Analytics, Data & Media** tracks).
+Built from scratch starting **December 5, 2026** for the **Superteam x CoinGecko: Long Tail Hackathon** (**AI Agents** & **Analytics, Data & Media** tracks).
 
 - **Live Web Terminal:** https://seois011011-hue.github.io/solana-tailguard/
 - **HD Walkthrough Video (1080p, 50s):** [`demo/tailguard-demo.mp4`](./demo/tailguard-demo.mp4) (also attached to Release `v1.0.0`)
 
 > **Data by CoinGecko API** — Every market-data screen and CLI report visibly credits [CoinGecko API](https://www.coingecko.com/en/api).
+
+---
+
+## Screenshots
+
+![TailGuard Overview](./docs/screenshots/01-overview.png)
+![Live Token-2022 On-Chain Inspector & Risk Radar](./docs/screenshots/02-live-pools.png)
+![Autonomous Agent CLI & Automated Tests](./docs/screenshots/03-token2022-agent.png)
+
+---
+
+## How CoinGecko API is Used
+
+- **Market Benchmarks (`src/coingecko.mjs`):** Fetches live Solana USD pricing (`api/v3/simple/price`) for SOL/USDC benchmarks alongside CoinGecko / GeckoTerminal Solana on-chain feeds.
+- **Long-Tail Pool Discovery (`src/coingecko.mjs`):** Queries `onchain/networks/solana/trending_pools`, `onchain/networks/solana/new_pools`, `onchain/networks/solana/tokens/{mint}/info`, and `onchain/networks/solana/tokens/{mint}/pools` (`include=base_token,quote_token,dex`) with 45-second TTL caching, optional runtime `x-cg-demo-api-key` / `x-cg-pro-api-key` support (never committed), and a clearly labeled fallback snapshot when rate-limited.
+- **Microstructure Risk Signals (`src/scoring.mjs`):** Derives `FDV / Liquidity` overhang (`> 60x` / `> 200x`), 24h wash-trade churn (`Vol / Reserve`), top-10 holder concentration (`>= 50%`), one-sided orderflow imbalance, and off-chain vs on-chain authority drift.
+- **Attribution:** Every web panel and CLI output displays **"Data by CoinGecko API"** linked to CoinGecko API.
+
+---
+
+## How Solana is Used
+
+- **Live On-Chain Mint & Token-2022 Verification (`src/solana-rpc.mjs`):** Calls Solana Mainnet JSON-RPC (`getAccountInfo` with `jsonParsed` encoding across multi-RPC failover) directly for every audited mint, inspecting `mintAuthority`, `freezeAuthority`, and **Token-2022 (`TokenzQd...`) extensions** (`permanentDelegate`, `transferHook`, `transferFeeConfig`, `defaultAccountState`, `confidentialTransferMint`, `mintCloseAuthority`).
+- **Execution Safety & Slippage Guardrails (`src/solana-rpc.mjs`):** Performs read-only **Jupiter quote API** depth/price-impact checks so the autonomous policy agent (`agent/tailguard-agent.mjs`) outputs deterministic verdicts (`PASS_CANDIDATE`, `HOLD_WATCH`, `REJECT_RISK`) before a wallet signs any swap.
 
 ---
 

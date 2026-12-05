@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TAILGUARD // Solana Long-Tail Pool Risk &amp; Token-2022 Terminal</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">TG</div>
+      <div>
+        <h1>TAILGUARD <span class="tag">SOLANA LONG-TAIL RISK ENGINE</span></h1>
+        <p class="subtitle">Real-time CoinGecko microstructure telemetry + live Solana RPC mint/Token-2022 audit + autonomous policy gate</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div id="tickerStrip" class="ticker-strip">
+        <span class="ticker-pill">SOL: --</span>
+        <span class="ticker-pill">JUP: --</span>
+        <span class="ticker-pill">BONK: --</span>
+      </div>
+      <a class="cg-badge" href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">
+        <span class="dot live" id="feedDot"></span>
+        <span>Data by CoinGecko API</span>
+      </a>
+      <button id="openSettingsBtn" class="btn btn-ghost" type="button">API / RPC</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="controls-bar">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-mode="trending" type="button">Trending Long-Tail</button>
+        <button class="tab" data-mode="new" type="button">New Solana Launches</button>
+        <button class="tab" data-mode="mint" type="button">Direct Mint Inspector</button>
+      </div>
+      <div class="filters">
+        <button class="pill active" data-filter="all" type="button">All</button>
+        <button class="pill" data-filter="pass" type="button">Policy Pass</button>
+        <button class="pill" data-filter="risky" type="button">Elevated / Critical</button>
+        <button class="pill" data-filter="fresh" type="button">Age &lt; 24h</button>
+        <button id="refreshBtn" class="btn btn-primary" type="button">Refresh Live Scan</button>
+        <button id="exportBtn" class="btn btn-ghost" type="button">Export JSON</button>
+      </div>
+    </section>
+
+    <section id="mintSearchBar" class="mint-bar hidden">
+      <input
+        id="mintInput"
+        type="text"
+        placeholder="Paste Solana Mint Address (e.g. DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263 or PYUSD 2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo)"
+        autocomplete="off"
+      />
+      <button id="inspectMintBtn" class="btn btn-primary" type="button">Audit Mint</button>
+      <button class="btn btn-ghost quick-mint" data-mint="8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ" type="button">QI</button>
+      <button class="btn btn-ghost quick-mint" data-mint="2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo" type="button">PYUSD (Token-2022)</button>
+      <button class="btn btn-ghost quick-mint" data-mint="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" type="button">BONK</button>
+    </section>
+
+    <section id="statusBanner" class="status-banner hidden"></section>
+
+    <section class="summary-grid">
+      <div class="stat-card">
+        <div class="stat-label">Pools Audited</div>
+        <div class="stat-val" id="statTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Agent Policy Pass</div>
+        <div class="stat-val good" id="statPass">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Hold / Watch</div>
+        <div class="stat-val warn" id="statWatch">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Critical / Rejected</div>
+        <div class="stat-val bad" id="statReject">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">On-Chain RPC Verified</div>
+        <div class="stat-val" id="statRpc">0</div>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <section class="panel table-panel">
+        <div class="panel-head">
+          <h2>Solana Long-Tail Pool Risk Matrix</h2>
+          <span class="hint">Click any row to run live Solana RPC Token-2022 + Top-10 Holder + Jupiter impact check</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pool / DEX</th>
+                <th>Reserve</th>
+                <th>FDV / Liq</th>
+                <th>24h Vol</th>
+                <th>1h Δ / Flow</th>
+                <th>Risk Score</th>
+                <th>Agent Decision</th>
+              </tr>
+            </thead>
+            <tbody id="poolTableBody">
+              <tr><td colspan="7" class="empty-cell">Loading live CoinGecko Solana data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="panel detail-panel" id="detailPanel">
+          <div class="panel-head">
+            <h2 id="detailTitle">Select a Pool</h2>
+            <span id="detailBadge" class="badge">--</span>
+          </div>
+          <div id="radarMount" class="radar-mount"></div>
+          <div id="detailMeta" class="detail-meta">
+            <p class="muted">Select a pool row or inspect a mint address to cross-verify CoinGecko holder telemetry against live Solana RPC `getAccountInfo` (`jsonParsed`) authorities and Token-2022 extensions.</p>
+          </div>
+          <div id="detailFlags" class="flags-list"></div>
+          <div id="detailLinks" class="detail-links"></div>
+        </section>
+
+        <section class="panel policy-panel">
+          <div class="panel-head">
+            <h2>Autonomous Agent Policy</h2>
+            <span class="tag-sm">Dry-Run Gate</span>
+          </div>
+          <div class="policy-grid">
+            <label>
+              Min Liquidity (USD)
+              <input id="polMinLiq" type="number" min="0" step="5000" value="25000" />
+            </label>
+            <label>
+              Max FDV / Liq Ratio
+              <input id="polMaxFdv" type="number" min="1" step="5" value="80" />
+            </label>
+            <label>
+              Max Top-10 Holder %
+              <input id="polMaxTop10" type="number" min="5" max="100" step="5" value="45" />
+            </label>
+            <label>
+              Min Pool Age (Hours)
+              <input id="polMinAge" type="number" min="0" step="1" value="1" />
+            </label>
+          </div>
+          <div class="policy-checks">
+            <label class="chk"><input id="polMintRevoked" type="checkbox" checked /> Require Revoked Mint Authority</label>
+            <label class="chk"><input id="polFreezeRevoked" type="checkbox" checked /> Require Revoked Freeze Authority</label>
+            <label class="chk"><input id="polBlockPermDel" type="checkbox" checked /> Reject Token-2022 Permanent Delegate</label>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>TAILGUARD — Read-Only Solana Long-Tail Security Intelligence &amp; Autonomous Policy Engine (MIT)</span>
+    <span><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Data by CoinGecko API</a> · Direct Mint &amp; Token-2022 Verification via Solana Mainnet RPC</span>
+  </footer>
+
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3>Runtime API &amp; RPC Configuration</h3>
+      <p class="muted">Stored in browser memory for this session only (never persisted to disk or URL).</p>
+      <label>
+        Optional CoinGecko API Key (Demo or Pro)
+        <input id="cfgCgKey" type="password" placeholder="Leave blank to use public free endpoints" autocomplete="off" />
+      </label>
+      <label class="chk"><input id="cfgCgPro" type="checkbox" /> Use Pro API Base (`pro-api.coingecko.com`)</label>
+      <label>
+        Optional Custom Solana Mainnet RPC URL
+        <input id="cfgRpcUrl" type="text" placeholder="Default: https://solana-rpc.publicnode.com" autocomplete="off" />
+      </label>
+      <div class="modal-actions">
+        <button id="closeSettingsBtn" class="btn btn-ghost" type="button">Cancel</button>
+        <button id="saveSettingsBtn" class="btn btn-primary" type="button">Apply &amp; Rescan</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "solana-tailguard",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Solana long-tail pool risk, Token-2022 security & microstructure terminal + autonomous policy agent (Data by CoinGecko API)",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/engine.test.mjs",
+    "agent:trending": "node agent/tailguard-agent.mjs --mode trending --limit 5",
+    "agent:new": "node agent/tailguard-agent.mjs --mode new --limit 5",
+    "start": "python -m http.server 8080"
+  }
+}

@@ -5,7 +5,7 @@ Real-time **Solana long-tail token risk intelligence terminal + autonomous dry-r
 Built from scratch starting **December 5, 2026** for the **Superteam x CoinGecko: Long Tail Hackathon** (**AI Agents** & **Analytics, Data & Media** tracks).
 
 - **Live Web Terminal:** https://seois011011-hue.github.io/solana-tailguard/
-- **HD Walkthrough Video (1080p, 50s):** [`demo/tailguard-demo.mp4`](./demo/tailguard-demo.mp4) (also attached to Release `v1.0.0`)
+- **HD Walkthrough Video (1080p, 50s):** https://youtu.be/kV5s7YS5LZ8 (source file: [`demo/tailguard-demo.mp4`](./demo/tailguard-demo.mp4) & Release `v1.0.0`)
 
 > **Data by CoinGecko API** — Every market-data screen and CLI report visibly credits [CoinGecko API](https://www.coingecko.com/en/api).
 
